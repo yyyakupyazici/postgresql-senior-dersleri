@@ -1,0 +1,52 @@
+# PostgreSQL Senior Dersleri
+
+Java / Spring Boot geliştiricisini PostgreSQL'de **prod seviyesinde senior** yapmak için hazırlanmış, her biri **en fazla 30 dakikalık** uygulamalı dersler.
+
+Her derste: kavram ve "prod'da ne patlar", gerçekten çalıştırılmış SQL demoları ve çıktıları, `EXPLAIN (ANALYZE, BUFFERS)` / sistem view'ları ile ölçüm, Spring Boot tarafında yapılması gerekenler, prod kontrol listesi, mini quiz ve alıştırma var.
+
+## Nasıl çalışılır
+
+```bash
+docker compose up -d
+psql -h localhost -U postgres -d dersler        # şifre: postgres (sadece lokal)
+psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc-wal/01-setup.sql
+```
+
+- `lessons/NN-konu/` → ders metni (README.md) ve SQL dosyaları
+- `examples/NN-konu/` → Spring Boot örnek projeleri (Java 21, Spring Boot 3.x, Testcontainers)
+- Docker ortamı `wal_level=logical` ve `pg_stat_statements` ile açılır; WAL, logical decoding ve Debezium dersleri ek ayar gerektirmez.
+
+## Müfredat
+
+| No | Konu | Durum | Tarih | Link |
+|----|------|-------|-------|------|
+| 01 | PostgreSQL iç yapısı: page, tuple, MVCC, WAL'a giriş | ✅ Tamamlandı | 2026-12-08 | [Ders](lessons/01-postgresql-ic-yapisi-mvcc-wal/README.md) |
+| 02 | EXPLAIN ve EXPLAIN (ANALYZE, BUFFERS) okumak | Bekliyor | | |
+| 03 | B-tree index derinlemesine: composite, covering (INCLUDE), index-only scan | Bekliyor | | |
+| 04 | Partial, expression ve unique index'ler | Bekliyor | | |
+| 05 | GIN, GiST, BRIN, hash index: ne zaman hangisi | Bekliyor | | |
+| 06 | Index bakımı: bloat, CONCURRENTLY, kullanılmayan/duplicate index | Bekliyor | | |
+| 07 | Planner ve istatistikler: ANALYZE, extended statistics | Bekliyor | | |
+| 08 | Join algoritmaları ve work_mem | Bekliyor | | |
+| 09 | SQL performans anti-patternleri: keyset pagination, N+1 ... | Bekliyor | | |
+| 10 | pg_stat_statements ve auto_explain ile yavaş sorgu avı | Bekliyor | | |
+| 11 | View ve materialized view performansı | Bekliyor | | |
+| 12 | CTE, subquery, LATERAL, window function performansı | Bekliyor | | |
+| 13 | Partitioning I: range/list/hash, partition pruning | Bekliyor | | |
+| 14 | Partitioning II: operasyon, pg_partman, büyük tabloyu taşıma | Bekliyor | | |
+| 15 | Transaction izolasyon seviyeleri ve Spring @Transactional | Bekliyor | | |
+| 16 | Locking: deadlock, SKIP LOCKED, lock_timeout | Bekliyor | | |
+| 17 | VACUUM, autovacuum tuning, XID wraparound | Bekliyor | | |
+| 18 | Connection yönetimi: HikariCP, PgBouncer | Bekliyor | | |
+| 19 | Spring Data JPA / Hibernate performansı | Bekliyor | | |
+| 20 | Zero-downtime şema migration (Flyway) | Bekliyor | | |
+| 21 | Sunucu ayarları: shared_buffers, work_mem, checkpoint | Bekliyor | | |
+| 22 | WAL derinlemesine: LSN, checkpoint, FPI, WAL hacmini ölçmek | Bekliyor | | |
+| 23 | Fiziksel replikasyon, read replica, read/write routing | Bekliyor | | |
+| 24 | Logical replication ve logical decoding: slot, publication, REPLICA IDENTITY | Bekliyor | | |
+| 25 | Debezium PostgreSQL connector: snapshot, heartbeat, incremental snapshot | Bekliyor | | |
+| 26 | Debezium ile Outbox pattern (Spring Boot) | Bekliyor | | |
+| 27 | Debezium/CDC prod operasyonları: slot lag, failover, alarm | Bekliyor | | |
+| 28 | JSONB performansı ve modelleme | Bekliyor | | |
+| 29 | Backup, PITR (WAL arşivleme) ve izleme | Bekliyor | | |
+| 30 | Final vaka: yavaş ve CDC lag'i olan sistemi uçtan uca düzeltme | Bekliyor | | |
