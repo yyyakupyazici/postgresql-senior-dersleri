@@ -13,11 +13,20 @@ Java 21, Spring Boot 3.5, JdbcTemplate, Flyway, Testcontainers (PostgreSQL 17).
 ## Çalıştırma
 
 ```bash
-mvn -q verify                       # Docker varsa: Testcontainers postgres:17 kaldırır
+# 1) Testcontainers ile (Docker gerekir, container'ı testler kendisi açıp kapatır)
+mvn -q verify
 
-# Docker yoksa, boş bir veritabanına karşı:
+# 2) Projedeki compose.yaml ile kalıcı bir PostgreSQL 17'ye karşı (5433 portu)
+docker compose up -d --wait
+DERS_PG_URL=jdbc:postgresql://localhost:5433/ders02_app mvn -q verify
+psql -h localhost -p 5433 -U postgres -d ders02_app     # planlara elle bakmak için
+docker compose down -v                                  # veriyi de silerek kapat
+
+# 3) Docker yoksa, mevcut bir PostgreSQL'deki boş veritabanına karşı
 createdb ders02_app
 DERS_PG_URL=jdbc:postgresql://localhost:5432/ders02_app mvn -q verify
 ```
+
+2\. yöntemde veri testler bittikten sonra da kalır. Böylece `PlanRegressionTest`'in kullandığı sorguları psql'de `EXPLAIN (ANALYZE, BUFFERS)` ile kendin deneyebilirsin.
 
 Testler **süreye değil buffer sayısına ve node tipine** bakar: süre makineye göre değişir, okunan sayfa sayısı değişmez. Bu yüzden CI'da kırılgan olmazlar.

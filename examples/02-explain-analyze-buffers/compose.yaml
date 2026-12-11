@@ -1,0 +1,22 @@
+# Bu örnek projeye özel PostgreSQL (kökteki ders veritabanıyla çakışmasın diye 5433 portunda).
+#   docker compose up -d
+#   DERS_PG_URL=jdbc:postgresql://localhost:5433/ders02_app mvn -q verify
+services:
+  postgres:
+    image: postgres:17
+    container_name: pg-ders02-app
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres   # sadece lokal geliştirme içindir
+      POSTGRES_DB: ders02_app
+    ports:
+      - "5433:5432"
+    command:
+      - postgres
+      - -c
+      - track_io_timing=on
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ders02_app"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
