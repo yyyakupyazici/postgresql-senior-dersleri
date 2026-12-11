@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5432/dersler}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 5

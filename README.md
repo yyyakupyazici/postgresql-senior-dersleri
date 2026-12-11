@@ -21,7 +21,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | No | Konu | Durum | Tarih | Link |
 |----|------|-------|-------|------|
 | 01 | PostgreSQL iç yapısı: page, tuple, MVCC, WAL'a giriş | ✅ Tamamlandı | 2026-12-08 | [Ders](lessons/01-postgresql-ic-yapisi-mvcc-wal/README.md) |
-| 02 | EXPLAIN ve EXPLAIN (ANALYZE, BUFFERS) okumak | Bekliyor | | |
+| 02 | EXPLAIN ve EXPLAIN (ANALYZE, BUFFERS) okumak | ✅ Tamamlandı | 2026-12-11 | [Ders](lessons/02-explain-analyze-buffers/README.md) · [Örnek](examples/02-explain-analyze-buffers) |
 | 03 | B-tree index derinlemesine: composite, covering (INCLUDE), index-only scan | Bekliyor | | |
 | 04 | Partial, expression ve unique index'ler | Bekliyor | | |
 | 05 | GIN, GiST, BRIN, hash index: ne zaman hangisi | Bekliyor | | |
