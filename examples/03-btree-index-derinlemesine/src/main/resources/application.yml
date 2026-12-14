@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5432/ders03_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none            # şemayı ve index'leri Flyway yönetir
+    properties:
+      hibernate:
+        session_factory:
+          statement_inspector: dev.yakup.ders03.SqlCapture
