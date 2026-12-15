@@ -1,0 +1,8 @@
+\set c random(1, 2000)
+BEGIN;
+SELECT count(*) AS n FROM ders04.sub_check WHERE customer_id = :c AND status = 'ACTIVE' \gset
+\if :n = 0
+INSERT INTO ders04.sub_check (customer_id, status) VALUES (:c, 'ACTIVE');
+\endif
+COMMIT;
+INSERT INTO ders04.sub_uniq (customer_id, status) VALUES (:c, 'ACTIVE') ON CONFLICT (customer_id) WHERE status = 'ACTIVE' DO NOTHING;
