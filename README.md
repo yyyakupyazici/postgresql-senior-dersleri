@@ -24,7 +24,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | 02 | EXPLAIN ve EXPLAIN (ANALYZE, BUFFERS) okumak | ✅ Tamamlandı | 2026-12-11 | [Ders](lessons/02-explain-analyze-buffers/README.md) · [Örnek](examples/02-explain-analyze-buffers) |
 | 03 | B-tree index derinlemesine: composite, covering (INCLUDE), index-only scan | ✅ Tamamlandı | 2026-12-14 | [Ders](lessons/03-btree-index-derinlemesine/README.md) · [Örnek](examples/03-btree-index-derinlemesine) |
 | 04 | Partial, expression ve unique index'ler | ✅ Tamamlandı | 2026-12-15 | [Ders](lessons/04-partial-expression-unique-index/README.md) · [Örnek](examples/04-partial-expression-unique-index) |
-| 05 | GIN, GiST, BRIN, hash index: ne zaman hangisi | Bekliyor | | |
+| 05 | GIN, GiST, BRIN, hash index: ne zaman hangisi | ✅ Tamamlandı | 2026-12-16 | [Ders](lessons/05-gin-gist-brin-hash/README.md) · [Örnek](examples/05-gin-gist-brin-hash) |
 | 06 | Index bakımı: bloat, CONCURRENTLY, kullanılmayan/duplicate index | Bekliyor | | |
 | 07 | Planner ve istatistikler: ANALYZE, extended statistics | Bekliyor | | |
 | 08 | Join algoritmaları ve work_mem | Bekliyor | | |
