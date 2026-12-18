@@ -1,0 +1,73 @@
+== 1. 3M olay: düz tablo ve aylık partition
+== 2. Pruning
+  senaryo  |  ms   | buffer | temp | tahmin | gercek |                             plan                             
+-----------+-------+--------+------+--------+--------+--------------------------------------------------------------
+ düz, 1 ay | 47.76 |   5137 |    0 |      1 |      1 | Aggregate > Gather > Aggregate > Index Scan(olay_duz_ts_idx)
+
+     senaryo     |  ms   | buffer | temp | tahmin | gercek |                          plan                           
+-----------------+-------+--------+------+--------+--------+---------------------------------------------------------
+ partition, 1 ay | 42.37 |   3827 |    0 |      1 |      1 | Aggregate > Gather > Aggregate > Seq Scan(olay_2026_03)
+
+-- partition key sorguda yoksa 12 index birden
+   senaryo   |  ms  | buffer | temp | tahmin | gercek |           plan            
+-------------+------+--------+------+--------+--------+---------------------------
+ düz, id = ? | 0.01 |      4 |    0 |      1 |      1 | Index Scan(olay_duz_pkey)
+
+      senaryo      |  ms  | buffer | temp | tahmin | gercek |                                                      plan                                                      
+-------------------+------+--------+------+--------+--------+----------------------------------------------------------------------------------------------------------------
+ partition, id = ? | 0.10 |     37 |    0 |     12 |      1 | Append > Index Scan(olay_2026_01_pkey) + Index Scan(olay_2026_02_pkey) + Index Scan(olay_2026_03_pkey) + Index
+
+      senaryo       |  ms  | buffer | temp | tahmin | gercek |                   plan                   
+--------------------+------+--------+------+--------+--------+------------------------------------------
+ partition, id + ts | 0.01 |      4 |    0 |     12 |      1 | Append > Index Scan(olay_2026_05_ts_idx)
+
+== 3. Saklama süresi: Ocak ayını silmek
+ senaryo |  ms   |  wal  | satir  
+---------+-------+-------+--------
+ DELETE  | 181.1 | 48 MB | 267839
+
+ DELETE sonrası heap (küçülmez) 
+--------------------------------
+ 335 MB
+
+Time: 2.321 ms
+    senaryo     | ms  |  wal  | satir 
+----------------+-----+-------+-------
+ DROP PARTITION | 0.9 | 30 kB |     0
+
+== 4. 1.000 günlük partition: pruning olmazsa 1.001 kilit
+ count 
+-------
+     0
+
+             QUERY PLAN              
+-------------------------------------
+ Seq Scan on cok_152 cok
+   Filter: (ts = '2024-06-01'::date)
+ Planning Time: 0.087 ms
+
+ satir 
+-------
+     0
+
+ tam taramada tutulan kilit 
+----------------------------
+                       1001
+
+== 5. Mevcut büyük tabloyu kesintisiz partition yapma
+a) CHECK ... NOT VALID (anlık)
+Time: 1.179 ms
+b) VALIDATE (okuma ve yazmayı durdurmaz)
+Time: 233.189 ms
+c) isim değiştir + ATTACH (CHECK sayesinde tarama yok)
+Time: 0.152 ms
+Time: 0.099 ms
+Time: 0.320 ms
+Time: 0.521 ms
+Time: 0.424 ms
+Time: 1.541 ms
+Time: 0.266 ms
+ partition  |  count  
+------------+---------
+ buyuk_2026 | 2732161
+

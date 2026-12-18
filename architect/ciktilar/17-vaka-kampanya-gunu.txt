@@ -1,0 +1,24 @@
+0. Başlangıç (32 istemci, 2 okuma : 1 yazma) tps=    48  p50=   747.8 ms  p95=  1107.3 ms  p99=  1148.0 ms
+-- Teşhis: pg_stat_statements
+                            sorgu                             | calls | toplam_ms | ort_ms 
+--------------------------------------------------------------+-------+-----------+--------
+ SELECT id, total, status FROM orders WHERE tenant_id = $1 OR |   278 |    244201 |  878.4
+ UPDATE kampanya_sayac SET satis = satis + $1 WHERE id = $2   |   126 |      6076 |   48.2
+ INSERT INTO orders (customer_id, created_at, updated_at, ten |   126 |        44 |    0.4
+
+1. + doğru index                              tps=   465  p50=     0.7 ms  p95=   371.4 ms  p99=   662.6 ms
+-- Darboğaz yer değiştirdi
+                            sorgu                             | calls | toplam_ms | ort_ms 
+--------------------------------------------------------------+-------+-----------+--------
+ UPDATE kampanya_sayac SET satis = satis + $1 WHERE id = $2   |  1251 |    246990 |  197.4
+ SELECT id, total, status FROM orders WHERE tenant_id = $1 OR |  2554 |       802 |    0.3
+ INSERT INTO orders (customer_id, created_at, updated_at, ten |  1251 |       204 |    0.2
+
+2. + sıcak sayaç yerine ekleme               tps=  5031  p50=     2.8 ms  p95=    17.7 ms  p99=    22.0 ms
+3. + dış çağrı transaction dışında     tps=  4817  p50=     3.1 ms  p95=    18.7 ms  p99=    23.4 ms
+4. + keyset pagination                         tps=  7002  p50=     1.4 ms  p95=    13.3 ms  p99=    16.0 ms
+5. + gereksiz updated_at index'i silindi       tps=  7119  p50=     1.4 ms  p95=    13.0 ms  p99=    15.8 ms
+ satis_kaydi 
+-------------
+       64196
+

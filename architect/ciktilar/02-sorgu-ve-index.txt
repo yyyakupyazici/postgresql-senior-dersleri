@@ -1,0 +1,91 @@
+== 1. Sipariş listesi ekranı: index evrimi
+  senaryo  |  ms   | buffer | temp | tahmin | gercek |                      plan                      
+-----------+-------+--------+------+--------+--------+------------------------------------------------
+ index yok | 57.17 |  15455 |    0 |     20 |     20 | Limit > Gather Merge > Sort > Seq Scan(orders)
+
+   senaryo    |  ms  | buffer | temp | tahmin | gercek |          plan          
+--------------+------+--------+------+--------+--------+------------------------
+ (created_at) | 6.79 |   1112 |    0 |     20 |     20 | Limit > Index Scan(i1)
+
+       senaryo        |  ms  | buffer | temp | tahmin | gercek |          plan          
+----------------------+------+--------+------+--------+--------+------------------------
+ (tenant, created_at) | 0.17 |    246 |    0 |     20 |     20 | Limit > Index Scan(i2)
+
+           senaryo            |  ms  | buffer | temp | tahmin | gercek |          plan          
+------------------------------+------+--------+------+--------+--------+------------------------
+ (tenant, status, created_at) | 0.02 |     24 |    0 |     20 |     20 | Limit > Index Scan(i3)
+
+        senaryo        |  ms  | buffer | temp | tahmin | gercek |            plan             
+-----------------------+------+--------+------+--------+--------+-----------------------------
+ + INCLUDE (id, total) | 0.01 |      4 |    0 |     20 |     20 | Limit > Index Only Scan(i4)
+
+ index | boyut 
+-------+-------
+ i1    | 21 MB
+ i2    | 30 MB
+ i3    | 39 MB
+ i4    | 56 MB
+
+== 2. OFFSET ve keyset: büyük tenant, 15.000. sayfa
+ senaryo  |  ms  | buffer | temp | tahmin | gercek |                   plan                    
+----------+------+--------+------+--------+--------+-------------------------------------------
+ OFFSET 0 | 0.02 |      4 |    0 |     20 |     20 | Limit > Incremental Sort > Index Scan(i2)
+
+        senaryo         |  ms  | buffer | temp | tahmin | gercek |               plan               
+------------------------+------+--------+------+--------+--------+----------------------------------
+ OFFSET 0 (uygun index) | 0.02 |      4 |    0 |     20 |     20 | Limit > Index Scan(orders_liste)
+
+    senaryo    |  ms   | buffer | temp | tahmin | gercek |               plan               
+---------------+-------+--------+------+--------+--------+----------------------------------
+ OFFSET 300000 | 58.19 |  13018 |    0 |     20 |     20 | Limit > Index Scan(orders_liste)
+
+       senaryo       |  ms  | buffer | temp | tahmin | gercek |               plan               
+---------------------+------+--------+------+--------+--------+----------------------------------
+ keyset (aynı sayfa) | 0.02 |      4 |    0 |     20 |     20 | Limit > Index Scan(orders_liste)
+
+== 3. Kolonda fonksiyon: aynı gün, iki yazım
+        senaryo         |  ms   | buffer | temp | tahmin | gercek |                               plan                               
+------------------------+-------+--------+------+--------+--------+------------------------------------------------------------------
+ created_at::date = ... | 55.27 |   2738 |    0 |      1 |      1 | Aggregate > Gather > Aggregate > Index Only Scan(orders_created)
+
+         senaryo         |  ms  | buffer | temp | tahmin | gercek |                    plan                     
+-------------------------+------+--------+------+--------+--------+---------------------------------------------
+ >= gün AND < ertesi gün | 0.34 |     12 |    0 |      1 |      1 | Aggregate > Index Only Scan(orders_created)
+
+== 4. Partial index: milyonda 5.000 NEW
+       index        | boyut  
+--------------------+--------
+ orders_status_full | 37 MB
+ orders_new         | 128 kB
+
+   senaryo   |  ms  | buffer | temp | tahmin | gercek |              plan              
+-------------+------+--------+------+--------+--------+--------------------------------
+ partial ile | 0.05 |      4 |    0 |    100 |    100 | Limit > Index Scan(orders_new)
+
+== 5. Grup başına son kayıt: 1.000 müşterinin son siparişi
+   senaryo    |  ms   | buffer | temp | tahmin | gercek |                          plan                           
+--------------+-------+--------+------+--------+--------+---------------------------------------------------------
+ row_number() | 10.06 |   9876 |    0 |     47 |   1000 | Subquery Scan > WindowAgg > Index Scan(orders_customer)
+
+     senaryo     |  ms  | buffer | temp | tahmin | gercek |                                        plan                                        
+-----------------+------+--------+------+--------+--------+------------------------------------------------------------------------------------
+ LATERAL LIMIT 1 | 1.95 |   4005 |    0 |    951 |   1000 | Nested Loop > Index Only Scan(customer_pkey) + Limit > Index Scan(orders_customer)
+
+== 6. count(*): kesin ve tahmini
+ senaryo  |  ms   | buffer | temp | tahmin | gercek |                               plan                               
+----------+-------+--------+------+--------+--------+------------------------------------------------------------------
+ count(*) | 72.64 |   2738 |    0 |      1 |      1 | Aggregate > Gather > Aggregate > Index Only Scan(orders_created)
+
+  senaryo  |  ms  | buffer | temp | tahmin | gercek |              plan              
+-----------+------+--------+------+--------+--------+--------------------------------
+ reltuples | 0.00 |      3 |    0 |      1 |      1 | Index Scan(pg_class_oid_index)
+
+    senaryo    |  ms  | buffer | temp | tahmin | gercek |                       plan                        
+---------------+------+--------+------+--------+--------+---------------------------------------------------
+ 1000+ var mı? | 0.20 |      8 |    0 |      1 |      1 | Aggregate > Limit > Index Only Scan(orders_liste)
+
+== 7. NOT IN ve NULL tuzağı
+ not_in | not_exists 
+--------+------------
+      0 |      99999
+

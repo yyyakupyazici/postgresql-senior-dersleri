@@ -1,0 +1,54 @@
+== 1. Outbox: iş verisi ve event aynı transaction'da
+   slot_name   |    lsn     
+---------------+------------
+ debezium_gibi | 1/6D0371C0
+
+-- Slot sadece commit olanı görür
+                                                                          data                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ table app.outbox: INSERT: id[uuid]:'01a28990-941a-78f5-91f3-45c257477a98' aggregate_type[text]:'order' aggregate_id[text]:'1' type[text]:'OrderPaid' p
+
+-- INSERT + DELETE: tablo boş kalır, event WAL'dan yine okunur
+ ?column? 
+----------
+        1
+
+ insert_event | tablodaki 
+--------------+-----------
+            1 |         0
+
+== 2. Polling tuzağı: 'id > son_okunan' commit sırasını bilmez
+relay 1. tur: 2:hızlı transaction, son_okunan = 2
+relay 2. tur (id > 2): ''  → yavaş transaction'ın event'i KAYIP
+== 3. Okunmayan slot diski doldurur
+   slot_name   | active | tutulan_wal | wal_status 
+---------------+--------+-------------+------------
+ debezium_gibi | f      | 119 kB      | reserved
+
+   slot_name   | active | tutulan_wal | wal_status 
+---------------+--------+-------------+------------
+ debezium_gibi | f      | 379 MB      | reserved
+
+-- max_slot_wal_keep_size = 100MB: disk kurtulur, slot ölür → yeniden snapshot gerekir
+   slot_name   | wal_status | restart_lsn_yok 
+---------------+------------+-----------------
+ debezium_gibi | lost       | t
+
+== 4. REPLICA IDENTITY: UPDATE event'inde eski değer var mı, WAL ne kadar?
+ slot_name 
+-----------
+ ri
+
+ senaryo |  ms  |  wal  | satir 
+---------+------+-------+-------
+ DEFAULT | 49.5 | 14 MB | 20000
+
+ senaryo |  ms  |  wal  | satir 
+---------+------+-------+-------
+ FULL    | 73.8 | 24 MB | 20000
+
+ identity |                                                                       event                                                                       
+----------+---------------------------------------------------------------------------------------------------------------------------------------------------
+ DEFAULT  | table app.ri: UPDATE: id[integer]:1 durum[text]:'B' aciklama[text]:'xxx…'
+ FULL     | table app.ri: UPDATE: old-key: id[integer]:1 durum[text]:'B' aciklama[text]:'xxx…' new-tuple: id[integer]:1 durum[text]:'C' aciklama[text]:'xxx…'
+

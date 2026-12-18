@@ -16,6 +16,10 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 - `examples/NN-konu/` → Spring Boot örnek projeleri (Java 21, Spring Boot 3.x, Testcontainers)
 - Docker ortamı `wal_level=logical` ve `pg_stat_statements` ile açılır; WAL, logical decoding ve Debezium dersleri ek ayar gerektirmez.
 
+## Architect projesi
+
+👉 **[architect/](architect/README.md)**: tek bir sipariş platformu üzerinde 17 çalışan laboratuvar (performans ağırlıklı), test edilmiş Java kodu, mimari karar kayıtları (ADR) ve final sınavı. Dersler "nasıl çalışır"ı, bu proje "hangisini seçerim ve nasıl kanıtlarım"ı anlatır.
+
 ## Müfredat
 
 | No | Konu | Durum | Tarih | Link |

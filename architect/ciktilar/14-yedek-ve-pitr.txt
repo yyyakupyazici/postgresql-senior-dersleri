@@ -1,0 +1,26 @@
+== 1. Temel yedek + doğrulama
+pg_basebackup: 1083 ms, 545 MB
+backup successfully verified
+pg_dump: 1703 ms, 37 MB
+== 2. Felaket: WHERE unutuldu
+   n   | count 
+-------+-------
+ bozuk |  1000
+
+ archived_count | failed_count |    last_archived_wal     
+----------------+--------------+--------------------------
+             60 |            0 | 0000000100000001000000A6
+
+== 3. Yan tarafta PITR: hedef = felaketten 1 sn önce
+geri dönüş (RTO): 972 ms
+LOG: recovery stopping before commit of transaction 857800, time 2026-12-18 17:31:48.792139+03
+LOG: last completed transaction was at log time 2026-12-18 17:31:46.763388+03
+    n     | count 
+----------+-------
+ iyi veri |  1000
+
+== 4. Sadece bozulan tabloyu canlıya taşı
+    n     | count 
+----------+-------
+ iyi veri |  1000
+

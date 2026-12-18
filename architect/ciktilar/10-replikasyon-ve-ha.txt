@@ -1,0 +1,48 @@
+== 1. Streaming replica kurulumu
+ slot_name 
+-----------
+ replika1
+
+
+real	0m1.138s
+user	0m0.034s
+sys	0m0.596s
+ application_name |   state   | sync_state | geride_byte 
+------------------+-----------+------------+-------------
+ replika1         | streaming | async      |           0
+
+== 2. Kendi yazdığını okuyamamak (read-your-writes)
+replikada satır sayısı: 0
+LSN kontrolü (replika yeterince ileride mi): f
+yetişince: t, satır: 1
+== 3. synchronous_commit seviyeleri (8 istemci, tek satır INSERT)
+off                                tps=  44251   ortalama=  0.18 ms
+local                              tps=  14752   ortalama=  0.54 ms
+remote_write                       tps=   9941   ortalama=  0.81 ms
+on                                 tps=   9142   ortalama=  0.88 ms
+remote_apply                       tps=   8278   ortalama=  0.97 ms
+-- Senkron replika düşerse yazma DURUR (2 sn bekleyip iptal ediyoruz)
+BEKLENEN uyarı/hata: canceling wait for synchronous replication
+Cancel request sent
+WARNING:  canceling wait for synchronous replication due to user request
+DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.
+== 4. Replikadaki uzun sorgu vacuum ile çakışır
+BEKLENEN hata: conflict with recovery
+ count  
+--------
+ 100000
+
+ERROR:  canceling statement due to conflict with recovery
+DETAIL:  User query might have needed to see row versions that must be removed.
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+== 5. Failover: asenkron replikada veri kaybı (RPO) ve geçiş süresi (RTO)
+promote: 104 ms
+ yeni_anadaki_odeme | kaybolan 
+--------------------+----------
+                100 |       50
+
+yeni ana yazmaya açık, timeline: 2
+-- Eski ana artık ayrı bir tarih yaşıyor; pg_rewind ile yeni ananın replikası yapılır (kontrol aşaması)
+pg_rewind: servers diverged at WAL location 1/6C1DA7B8 on timeline 1
+pg_rewind: rewinding from last common checkpoint at 1/68000110 on timeline 1
+pg_rewind: Done!

@@ -1,0 +1,48 @@
+== 1. Panel sorgusu: tenant bazında günlük ciro, üç çözüm
+  senaryo  |  ms   | buffer | temp | tahmin | gercek |                  plan                  
+-----------+-------+--------+------+--------+--------+----------------------------------------
+ ham tablo | 24.34 |   2160 |    0 |  46548 |     41 | Aggregate > Index Scan(orders_created)
+
+      senaryo      |  ms  | buffer | temp | tahmin | gercek |                                   plan                                   
+-------------------+------+--------+------+--------+--------+--------------------------------------------------------------------------
+ materialized view | 0.06 |     40 |    0 |     72 |     41 | Bitmap Heap Scan(mv_ciro) > Bitmap Index Scan(mv_ciro_tenant_id_gun_idx)
+
+  senaryo   |  ms  | buffer | temp | tahmin | gercek |                              plan                               
+------------+------+--------+------+--------+--------+-----------------------------------------------------------------
+ özet tablo | 0.03 |     40 |    0 |     56 |     41 | Bitmap Heap Scan(ozet_ciro) > Bitmap Index Scan(ozet_ciro_pkey)
+
+-- Tazeleme bedeli
+ senaryo |  ms   |   wal   | satir 
+---------+-------+---------+-------
+ REFRESH | 474.8 | 4304 kB |     0
+
+       senaryo        |  ms   |  wal  | satir 
+----------------------+-------+-------+-------
+ REFRESH CONCURRENTLY | 914.7 | 63 kB |     0
+
+            senaryo            | ms  |  wal  | satir 
+-------------------------------+-----+-------+-------
+ sadece bugünü yeniden hesapla | 3.7 | 33 kB |   121
+
+== 2. JSONB mi kolon mu? 300.000 ürün
+ jsonb | kolon 
+-------+-------
+ 36 MB | 17 MB
+
+      senaryo      |  ms   | buffer | temp | tahmin | gercek |       plan       
+-------------------+-------+--------+------+--------+--------+------------------
+ jsonb: stok > 990 | 44.90 |   4547 |    0 | 100000 |   2700 | Seq Scan(j_json)
+
+      senaryo      |  ms   | buffer | temp | tahmin | gercek |            plan            
+-------------------+-------+--------+------+--------+--------+----------------------------
+ kolon: stok > 990 | 15.36 |   2206 |    0 |   2943 |   2700 | Gather > Seq Scan(j_kolon)
+
+-- Büyük JSONB içindeki tek alanı güncellemek (belge ~40 kB, 2.000 satır)
+       senaryo       |   ms   |  wal   | satir 
+---------------------+--------+--------+-------
+ jsonb_set(d, sayac) | 2584.7 | 164 MB |  2000
+
+  senaryo   | ms  |  wal   | satir 
+------------+-----+--------+-------
+ ayrı kolon | 6.9 | 770 kB |  2000
+

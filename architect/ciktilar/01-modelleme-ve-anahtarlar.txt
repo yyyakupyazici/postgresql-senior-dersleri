@@ -1,0 +1,75 @@
+== 1. Primary key tipi: 1M satır, aynı veri, farklı anahtar
+ senaryo |   ms   |  wal   |  satir  
+---------+--------+--------+---------
+ bigint  | 1230.0 | 132 MB | 1000000
+
+ senaryo |   ms   |  wal   |  satir  
+---------+--------+--------+---------
+ uuid v4 | 3128.8 | 162 MB | 1000000
+
+ senaryo |   ms   |  wal   |  satir  
+---------+--------+--------+---------
+ uuid v7 | 1409.8 | 149 MB | 1000000
+
+ tablo  | heap  | pk_index | doluluk 
+--------+-------+----------+---------
+ pk_big | 42 MB | 21 MB    |   90.06
+ pk_v4  | 50 MB | 37 MB    |   72.37
+ pk_v7  | 50 MB | 30 MB    |   90.03
+
+-- Dolu tabloya checkpoint sonrası 20.000 satır daha: rastgele anahtar her yere dokunur (full page image)
+   senaryo   |  ms  |   wal   | satir 
+-------------+------+---------+-------
+ bigint +20k | 30.6 | 2713 kB | 20000
+
+   senaryo    |  ms   |  wal  | satir 
+--------------+-------+-------+-------
+ uuid v4 +20k | 123.1 | 30 MB | 20000
+
+   senaryo    |  ms   |   wal   | satir 
+--------------+-------+---------+-------
+ uuid v7 +20k | 104.6 | 3051 kB | 20000
+
+== 2. Foreign key kolonuna otomatik index AÇILMAZ: 50 ürün silmek
+   senaryo   |   ms   |    wal     | satir 
+-------------+--------+------------+-------
+ FK indexsiz | 1986.0 | 3224 bytes |    50
+
+  senaryo   | ms  |    wal     | satir 
+------------+-----+------------+-------
+ FK indexli | 0.8 | 3360 bytes |    50
+
+-- Platformdaki indexsiz FK avı
+   tablo    |          conname           | boyut  
+------------+----------------------------+--------
+ order_item | order_item_product_id_fkey | 163 MB
+ orders     | orders_customer_id_fkey    | 120 MB
+ orders     | orders_tenant_id_fkey      | 120 MB
+
+== 3. Kolon sırası: hizalama (alignment) boşluğu, 1M satır
+ karisik | genisten_dara 
+---------+---------------
+ 73 MB   | 57 MB
+
+== 4. Kuralı veritabanına koy
+ UNIQUE iki NULL'a izin verdi 
+------------------------------
+                            2
+
+BEKLENEN hata: NULLS NOT DISTINCT (PG15+)
+psql:lab.sql:53: ERROR:  duplicate key value violates unique constraint "u2_a_b_key"
+DETAIL:  Key (a, b)=(1, null) already exists.
+BEKLENEN hata: çakışan kampanya
+psql:lab.sql:57: ERROR:  conflicting key value violates exclusion constraint "kampanya_urun_gecerli_excl"
+DETAIL:  Key (urun, gecerli)=(1, ["2026-01-15 00:00:00+03","2026-03-01 00:00:00+03")) conflicts with existing key (urun, gecerli)=(1, ["2026-01-01 00:00:00+03","2026-02-01 00:00:00+03")).
+== 5. int anahtar dolmadan haber ver
+   setval   
+------------
+ 1900000000
+
+      sequence       | kolon_tipi | dolu_yuzde 
+---------------------+------------+------------
+ app.eski_id_seq     | int4       |       88.5
+ app.customer_id_seq | int8       |        0.0
+ app.product_id_seq  | int8       |        0.0
+

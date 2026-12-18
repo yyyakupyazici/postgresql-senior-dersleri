@@ -1,0 +1,50 @@
+== 1. 1.000 satırlık kuyruk tablosu, 200.000 güncelleme: açık kalan transaction'ın etkisi
+ senaryo |  heap  | olu_satir 
+---------+--------+-----------
+ temiz   | 248 kB |         0
+
+     senaryo     |  ms  | buffer | temp | tahmin | gercek |                   plan                   
+-----------------+------+--------+------+--------+--------+------------------------------------------
+ SELECT count(*) | 0.24 |      5 |    0 |      1 |      1 | Aggregate > Index Only Scan(kuyruk_pkey)
+
+        senaryo        | heap  | olu_satir 
+-----------------------+-------+-----------
+ uzun transaction açık | 27 MB |    200000
+
+     senaryo     |  ms   | buffer | temp | tahmin | gercek |                                 plan                                  
+-----------------+-------+--------+------+--------+--------+-----------------------------------------------------------------------
+ SELECT count(*) | 21.68 |   3637 |    0 |      1 |      1 | Aggregate > Bitmap Heap Scan(kuyruk) > Bitmap Index Scan(kuyruk_pkey)
+
+-- Suçluyu bulan sorgu
+ application_name | state  | geride_kalan_xid |   yas    
+------------------+--------+------------------+----------
+ unutulan         | active |           200000 | 00:00:28
+
+ sonlandirilan 
+---------------
+             1
+
+ vacuum_sonrasi_olu | heap  
+--------------------+-------
+                  0 | 27 MB
+
+== 2. Autovacuum ne zaman tetiklenir? eşik = 50 + 0,2 x satır
+  relname   |  satir  | varsayilan_esik | onerilen_esik 
+------------+---------+-----------------+---------------
+ order_item | 2500000 |          500050 |         26000
+ orders     | 1000000 |          200050 |         11000
+ customer   |  100000 |           20050 |          2000
+
+== 3. Wraparound göstergesi
+  datname  | xid_yasi | yuzde | zorunlu_vacuum 
+-----------+----------+-------+----------------
+ postgres  |   503657 |  0.02 | 200000000
+ template1 |   503657 |  0.02 | 200000000
+ template0 |   503657 |  0.02 | 200000000
+
+== 4. Toplu silme: tek parça ve 10.000'lik partiler (200.000 satır)
+  senaryo   |  ms  |  wal  | satir  
+------------+------+-------+--------
+ tek DELETE | 76.0 | 11 MB | 200000
+
+NOTICE:  20 parti, en uzun transaction: 31 ms

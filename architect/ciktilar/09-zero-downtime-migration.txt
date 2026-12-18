@@ -1,0 +1,68 @@
+== 1. Kilit kuyruğu: 1 ms'lik ALTER bütün okumayı nasıl durdurur?
+ bekleyen  |  bekleten   |    sure    
+-----------+-------------+------------
+ migration | {rapor}     | 00:00:01
+ api       | {migration} | 00:00:00.5
+
+-- lock_timeout ile: migration vazgeçer, API beklemez
+BEKLENEN hata: lock timeout (migration tekrar denenmeli)
+ERROR:  canceling statement due to lock timeout
+  total  
+---------
+ 1258.00
+
+Time: 1.624 ms
+== 2. Hangi ALTER tabloyu baştan yazar? (1M satır)
+            islem             | ms  | tablo_yeniden_yazildi 
+------------------------------+-----+-----------------------
+ ADD COLUMN ... DEFAULT sabit | 0.7 | f
+
+              islem              |  ms   | tablo_yeniden_yazildi 
+---------------------------------+-------+-----------------------
+ ADD COLUMN ... DEFAULT random() | 857.7 | t
+
+           islem            | ms  | tablo_yeniden_yazildi 
+----------------------------+-----+-----------------------
+ varchar(50) → varchar(100) | 0.3 | f
+
+    islem     |   ms   | tablo_yeniden_yazildi 
+--------------+--------+-----------------------
+ int → bigint | 1089.6 | t
+
+             islem              |  ms   | tablo_yeniden_yazildi 
+--------------------------------+-------+-----------------------
+ SET NOT NULL (tarama, kilitli) | 207.2 | f
+
+      islem      | ms  | tablo_yeniden_yazildi 
+-----------------+-----+-----------------------
+ CHECK NOT VALID | 0.5 | f
+
+            islem             |  ms  | tablo_yeniden_yazildi 
+------------------------------+------+-----------------------
+ VALIDATE (yazmayı durdurmaz) | 92.4 | f
+
+            islem            | ms  | tablo_yeniden_yazildi 
+-----------------------------+-----+-----------------------
+ SET NOT NULL (CHECK varken) | 0.2 | f
+
+    islem     | ms  | tablo_yeniden_yazildi 
+--------------+-----+-----------------------
+ FK NOT VALID | 0.7 | f
+
+    islem    |  ms   | tablo_yeniden_yazildi 
+-------------+-------+-----------------------
+ FK VALIDATE | 290.1 | f
+
+    islem    | ms  | tablo_yeniden_yazildi 
+-------------+-----+-----------------------
+ DROP COLUMN | 0.3 | f
+
+== 3. int → bigint kesintisiz: genişlet, doldur, geçiş yap, daralt (yazma trafiği sürerken)
+NOTICE:  ALTER TABLE / ADD CONSTRAINT USING INDEX will rename index "sayim_yeni_pk" to "sayim_pkey"
+ yeni_tip | satir  | tekrar | bos 
+----------+--------+--------+-----
+ bigint   | 309462 |      0 |   0
+
+number of transactions actually processed: 9462
+number of failed transactions: 0 (0.000%)
+yazma gecikmesi: p50=0.8 ms  p99=14.6 ms  en uzun=36.1 ms

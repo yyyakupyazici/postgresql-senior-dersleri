@@ -1,0 +1,55 @@
+NOTICE:  relation "orders_customer" already exists, skipping
+== 1. Wait event örnekleme: 40 örnek, 100 ms arayla
+  tur   |     olay      | ornek | yuzde 
+--------+---------------+-------+-------
+ CPU    | -             |   291 |    81
+ Lock   | transactionid |    32 |     9
+ IO     | WALSync       |    21 |     6
+ Lock   | tuple         |     8 |     2
+ IO     | WALWrite      |     3 |     1
+ Client | ClientRead    |     3 |     1
+
+== 2. Olay anında sağlık raporu
+-- 1. En çok toplam süre yiyen sorgular
+                                 sorgu                                  | calls | toplam_ms | ort_ms  | yuzde | buffer_cagri 
+------------------------------------------------------------------------+-------+-----------+---------+-------+--------------
+ SELECT count(*) FROM customer WHERE lower(city) = $1 || $2             |   450 |     36107 |   80.24 |  68.3 |         1031
+ UPDATE gosterge SET n = n + $1 WHERE id = $2                           |  2743 |      6946 |    2.53 |  13.1 |           15
+ SELECT pg_sleep($1)                                                    |     1 |      5005 | 5004.83 |   9.5 |            0
+ DO $$ BEGIN FOR i IN 1..40 LOOP INSERT INTO o SELECT coalesce(wait_eve |     1 |      4102 | 4102.45 |   7.8 |          323
+ SELECT * FROM orders WHERE customer_id = $1                            |  8049 |       661 |    0.08 |   1.3 |           13
+
+-- 2. Kilit zincirinin kökü: kendisi beklemeyen ama başkasını bekleten
+ kok_pid | application_name | state  | tx_yasi  | beklettigi |     son_sorgu      
+---------+------------------+--------+----------+------------+--------------------
+   10513 | unutulan         | active | 00:00:06 |         12 | SELECT pg_sleep(3)
+
+-- 3. Yaşlı transaction'lar
+ pid | application_name | state | yas 
+-----+------------------+-------+-----
+
+-- 4. Bağlantı doluluğu
+ baglanti | sinir | aktif | idle_in_tx 
+----------+-------+-------+------------
+       14 |   250 |    14 |          0
+
+-- 5. Vacuum borcu
+  relname   | canli | olu  | olu_yuzde | last_autovacuum 
+------------+-------+------+-----------+-----------------
+ gosterge   |     1 | 2273 |     100.0 | 
+ orders     |     0 |    1 |     100.0 | 
+ product    |     0 |    0 |       0.0 | 
+ tenant     |     0 |    0 |       0.0 | 
+ order_item |     0 |    0 |       0.0 | 
+
+-- 6. Seq scan ile çok satır okuyan büyük tablolar
+  relname   | seq_scan | satir_scan | idx_scan | boyut  
+------------+----------+------------+----------+--------
+ orders     |        4 |    1000000 |     6652 | 120 MB
+ order_item |        1 |    2500000 |        0 | 163 MB
+
+-- 7. Wraparound, INVALID index, cache, slot
+ en_yasli_xid | invalid_index | cache_hit | slot_tutulan_wal | temp_dosya | deadlock 
+--------------+---------------+-----------+------------------+------------+----------
+       859842 |             0 |      97.9 | -                |          9 |        0
+

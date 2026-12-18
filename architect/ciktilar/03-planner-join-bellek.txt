@@ -1,0 +1,66 @@
+== 1. Bağımlı kolonlar: planner şehir ile bölgeyi bağımsız sanır
+    senaryo     |  ms  | buffer | temp | tahmin | gercek |        plan        
+----------------+------+--------+------+--------+--------+--------------------
+ istatistik yok | 5.60 |   1031 |    0 |    162 |   1250 | Seq Scan(customer)
+
+      senaryo      |  ms  | buffer | temp | tahmin | gercek |        plan        
+-------------------+------+--------+------+--------+--------+--------------------
+ CREATE STATISTICS | 5.37 |   1031 |    0 |   1223 |   1250 | Seq Scan(customer)
+
+== 2. Join algoritması satır sayısına göre değişir
+psql:lab.sql:9: NOTICE:  relation "orders_customer" already exists, skipping
+  senaryo   |  ms  | buffer | temp | tahmin | gercek |                                            plan                                             
+------------+------+--------+------+--------+--------+---------------------------------------------------------------------------------------------
+ 10 müşteri | 0.05 |     34 |    0 |      1 |      1 | Aggregate > Nested Loop > Index Only Scan(customer_pkey) + Index Only Scan(orders_customer)
+
+    senaryo     |   ms   | buffer | temp | tahmin | gercek |                                       plan                                       
+----------------+--------+--------+------+--------+--------+----------------------------------------------------------------------------------
+ 50.000 müşteri | 332.09 |  15518 |    0 |      1 |      1 | Aggregate > Hash Join > Seq Scan(orders) + Hash > Index Only Scan(customer_pkey)
+
+          senaryo          |   ms   | buffer | temp | tahmin | gercek |                                          plan                                          
+---------------------------+--------+--------+------+--------+--------+----------------------------------------------------------------------------------------
+ 50.000, zorla nested loop | 502.86 | 651540 |    0 |      1 |      1 | Aggregate > Nested Loop > Index Only Scan(customer_pkey) + Index Scan(orders_customer)
+
+== 3. work_mem: sıralama ve hash diske taşınca
+ senaryo  |   ms   | buffer | temp | tahmin | gercek |              plan               
+----------+--------+--------+------+--------+--------+---------------------------------
+ sort 4MB | 743.14 |  15379 | 6130 |      1 |      1 | Limit > Sort > Seq Scan(orders)
+
+  senaryo   |   ms   | buffer | temp | tahmin | gercek |              plan               
+------------+--------+--------+------+--------+--------+---------------------------------
+ sort 128MB | 868.05 |  15379 |    0 |      1 |      1 | Limit > Sort > Seq Scan(orders)
+
+   senaryo    |   ms    | buffer | temp  | tahmin | gercek |                     plan                     
+--------------+---------+--------+-------+--------+--------+----------------------------------------------
+ hash agg 4MB | 1479.11 |  20834 | 19220 |      1 |      1 | Aggregate > Aggregate > Seq Scan(order_item)
+
+    senaryo     |   ms    | buffer | temp | tahmin | gercek |                     plan                     
+----------------+---------+--------+------+--------+--------+----------------------------------------------
+ hash agg 128MB | 1643.50 |  20834 |    0 |      1 |      1 | Aggregate > Aggregate > Seq Scan(order_item)
+
+== 4. Çarpık veri: generic plan, büyük ve küçük tenant aynı sorguda
+     senaryo      |  ms   | buffer | temp | tahmin | gercek |                 plan                  
+------------------+-------+--------+------+--------+--------+---------------------------------------
+ custom, tenant 1 | 87.68 |  15718 |    0 |      1 |      1 | Aggregate > Index Scan(orders_tenant)
+
+      senaryo       |  ms  | buffer | temp | tahmin | gercek |                                  plan                                   
+--------------------+------+--------+------+--------+--------+-------------------------------------------------------------------------
+ custom, tenant 150 | 5.52 |   4373 |    0 |      1 |      1 | Aggregate > Bitmap Heap Scan(orders) > Bitmap Index Scan(orders_tenant)
+
+      senaryo      |   ms   | buffer | temp | tahmin | gercek |                                  plan                                   
+-------------------+--------+--------+------+--------+--------+-------------------------------------------------------------------------
+ generic, tenant 1 | 101.05 |  15718 |    0 |      1 |      1 | Aggregate > Bitmap Heap Scan(orders) > Bitmap Index Scan(orders_tenant)
+
+       senaryo       |  ms  | buffer | temp | tahmin | gercek |                                  plan                                   
+---------------------+------+--------+------+--------+--------+-------------------------------------------------------------------------
+ generic, tenant 150 | 5.53 |   4373 |    0 |      1 |      1 | Aggregate > Bitmap Heap Scan(orders) > Bitmap Index Scan(orders_tenant)
+
+== 5. Paralellik
+ senaryo  |   ms   | buffer | temp | tahmin | gercek |             plan             
+----------+--------+--------+------+--------+--------+------------------------------
+ 0 worker | 222.96 |  15379 |    0 |      5 |      5 | Aggregate > Seq Scan(orders)
+
+ senaryo  |   ms   | buffer | temp | tahmin | gercek |                              plan                              
+----------+--------+--------+------+--------+--------+----------------------------------------------------------------
+ 2 worker | 150.67 |  15397 |    0 |      5 |      5 | Aggregate > Gather Merge > Sort > Aggregate > Seq Scan(orders)
+

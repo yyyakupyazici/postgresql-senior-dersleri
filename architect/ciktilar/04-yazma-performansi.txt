@@ -1,0 +1,65 @@
+== 1. Commit sıklığı: 5.000 satır
+her satırda COMMIT
+Time: 282.095 ms
+her satırda COMMIT, synchronous_commit = off
+Time: 0.227 ms
+Time: 90.428 ms
+Time: 0.082 ms
+tek transaction, satır satır
+Time: 17.306 ms
+tek INSERT ... SELECT
+Time: 8.176 ms
+== 2. HOT update: 200.000 satır, sadece sayaç değişiyor
+    senaryo    |  ms   |  wal  | satir  
+---------------+-------+-------+--------
+ sayaç indexli | 792.9 | 88 MB | 200000
+
+     senaryo      |  ms   |  wal  | satir  
+------------------+-------+-------+--------
+ indexsiz, ff=100 | 614.5 | 76 MB | 200000
+
+     senaryo     |  ms   |  wal  | satir  
+-----------------+-------+-------+--------
+ indexsiz, ff=50 | 186.5 | 46 MB | 200000
+
+ pg_stat_force_next_flush 
+--------------------------
+ 
+
+ relname |  upd   |  hot   | hot_yuzde | heap  |  index  
+---------+--------+--------+-----------+-------+---------
+ h_ff100 | 200000 |      0 |         0 | 39 MB | 8792 kB
+ h_ff50  | 200000 | 200000 |       100 | 39 MB | 4408 kB
+ h_yok   | 200000 |      0 |         0 | 39 MB | 11 MB
+
+== 3. Full page image: checkpoint sonrası ilk dokunuş pahalı
+      senaryo       |  ms   |  wal  | satir 
+--------------------+-------+-------+-------
+ checkpoint sonrası | 224.9 | 81 MB | 10000
+
+    senaryo     |  ms  |   wal   | satir 
+----------------+------+---------+-------
+ hemen ardından | 92.4 | 2394 kB | 10000
+
+         senaryo          |  ms   |  wal  | satir 
+--------------------------+-------+-------+-------
+ checkpoint sonrası + lz4 | 220.2 | 30 MB | 10000
+
+== 4. Toplu upsert: 100.000 satır, yarısı mevcut
+      senaryo       |  ms   |  wal  | satir  
+--------------------+-------+-------+--------
+ koşulsuz DO UPDATE | 330.5 | 22 MB | 100000
+
+          senaryo           |  ms   |  wal  | satir 
+----------------------------+-------+-------+-------
+ WHERE ... IS DISTINCT FROM | 234.2 | 12 MB | 55000
+
+== 5. Staging: logged / unlogged, 500.000 satır
+ senaryo |  ms   |  wal  | satir  
+---------+-------+-------+--------
+ logged  | 270.2 | 31 MB | 500000
+
+ senaryo  |  ms   |   wal   | satir  
+----------+-------+---------+--------
+ unlogged | 170.2 | 0 bytes | 500000
+

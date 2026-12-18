@@ -1,0 +1,23 @@
+NOTICE:  relation "orders_customer" already exists, skipping
+== 1. Daha çok bağlantı = daha çok iş mi? (2 çekirdek)
+1 bağlantı                       tps=    3953   ortalama=    0.25 ms
+2 bağlantı                       tps=   19012   ortalama=    0.10 ms
+4 bağlantı                       tps=   16934   ortalama=    0.24 ms
+8 bağlantı                       tps=   16007   ortalama=    0.50 ms
+16 bağlantı                      tps=   10633   ortalama=    1.50 ms
+32 bağlantı                      tps=    9920   ortalama=    3.23 ms
+64 bağlantı                      tps=    7826   ortalama=    8.18 ms
+128 bağlantı                     tps=    5388   ortalama=   23.76 ms
+200 bağlantı                     tps=    4964   ortalama=   40.29 ms
+== 2. Bağlantı açmanın bedeli (8 istemci)
+kalıcı bağlantı                tps=   10409   ortalama=    0.77 ms
+her transaction'da yeni bağlantı tps=     310   ortalama=   25.82 ms
+== 3. Transaction içinde dış servis çağrısı (50 ms), 64 istek, 10 bağlantılık havuz
+çağrı transaction İÇİNDE     tps=     189   ortalama=  338.86 ms
+çağrı transaction DIŞINDA      tps=    1183   ortalama=   54.11 ms
+== 4. 200 istemci: doğrudan ve PgBouncer (10 sunucu bağlantısı)
+doğrudan, 200 bağlantı          tps=    5209   ortalama=   38.39 ms
+PgBouncer, 10 bağlantı           tps=    5606   ortalama=   35.68 ms
+== 5. Transaction modunda session ayarı başkasına sızar
+başka istemcinin gördüğü tenant (SET):       '1'
+başka istemcinin gördüğü tenant (SET LOCAL): ''

@@ -1,0 +1,28 @@
+== Kapasite hesabı: kendi rakamlarını dosyanın başındaki değişkenlere yaz
+-- 1. Satır maliyeti (bu platformda ÖLÇÜLEN, index dahil)
+   tablo    | bayt_satir 
+------------+------------
+ order_item |        100
+ orders     |        250
+
+-- 2. Yük ve depolama
+ ort_siparis_sn | tepe_siparis_sn | gunluk | aylik_partition | saklama_toplami | bir_yil_sonra 
+----------------+-----------------+--------+-----------------+-----------------+---------------
+            5.8 |              46 | 238 MB | 7154 MB         | 168 GB          | 268 GB
+
+-- 3. Little yasası: eşzamanlı bağlantı = istek/sn x transaction süresi
+ siparis_icin_gereken | okuma (20x, 2 ms) | varsayılan Hikari (10 x pod) 
+----------------------+-------------------+------------------------------
+                 0.56 |              1.85 |                          120
+
+-- 4. WAL: sipariş başına ölç, güne çarp
+psql:lab.sql:25: NOTICE:  relation "orders_customer" already exists, skipping
+psql:lab.sql:26: NOTICE:  relation "orders_liste" already exists, skipping
+            senaryo            |  ms   |  wal   | satir 
+-------------------------------+-------+--------+-------
+ checkpoint sonrası ilk 20.000 | 581.0 | 131 MB |     0
+
+    senaryo     |  ms   |  wal  | satir 
+----------------+-------+-------+-------
+ sonraki 20.000 | 402.2 | 13 MB |     0
+

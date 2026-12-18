@@ -1,0 +1,46 @@
+== 1. En az yetki: tablo sahibi, uygulama ve rapor rolleri ayrı
+BEKLENEN hata: rapor rolü e-postayı göremez
+psql:lab.sql:11: ERROR:  permission denied for table customer
+== 2. Row Level Security
+psql:lab.sql:15: NOTICE:  relation "orders_liste" already exists, skipping
+ tenant ayarlanmamış → hiçbir satır 
+------------------------------------
+                                  0
+
+ tenant 
+--------
+ 7
+
+ gorunen | kac_tenant 
+---------+------------
+    4946 |          1
+
+ WHERE tenant_id = 1 yazsa bile 
+--------------------------------
+                              0
+
+BEKLENEN hata: başka tenant adına yazamaz
+psql:lab.sql:27: ERROR:  new row violates row-level security policy for table "orders"
+ tablo sahibi / superuser RLS'i atlar 
+--------------------------------------
+                              1000000
+
+== 3. RLS performansı: satır başına değil, sorgu başına bir kez hesapla
+         senaryo          |  ms  | buffer | temp | tahmin | gercek |                        plan                         
+--------------------------+------+--------+------+--------+--------+-----------------------------------------------------
+ (SELECT current_setting) | 0.85 |     54 |    0 |      1 |      1 | Aggregate > Result + Index Only Scan(orders_tenant)
+
+      senaryo       |   ms   | buffer | temp | tahmin | gercek |                    plan                    
+--------------------+--------+--------+------+--------+--------+--------------------------------------------
+ VOLATILE fonksiyon | 405.78 |   7137 |    0 |      1 |      1 | Aggregate > Index Only Scan(orders_tenant)
+
+== 4. View, RLS'i sessizce deler
+ normal_view | security_invoker 
+-------------+------------------
+     1000000 |             4946
+
+== 5. Denetim izi: kim, neyi, ne zaman değiştirdi
+   kim    | kullanici |  tablo  |       eski        |       yeni       
+----------+-----------+---------+-------------------+------------------
+ postgres | yakup     | product | {"price": 745.52} | {"price": 99.90}
+
