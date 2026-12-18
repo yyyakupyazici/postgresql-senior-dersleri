@@ -30,7 +30,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | 04 | Partial, expression ve unique index'ler | ✅ Tamamlandı | 2026-12-15 | [Ders](lessons/04-partial-expression-unique-index/README.md) · [Örnek](examples/04-partial-expression-unique-index) |
 | 05 | GIN, GiST, BRIN, hash index: ne zaman hangisi | ✅ Tamamlandı | 2026-12-16 | [Ders](lessons/05-gin-gist-brin-hash/README.md) · [Örnek](examples/05-gin-gist-brin-hash) |
 | 06 | Index bakımı: bloat, CONCURRENTLY, kullanılmayan/duplicate index | ✅ Tamamlandı | 2026-12-17 | [Ders](lessons/06-index-bakimi-bloat-concurrently/README.md) · [Örnek](examples/06-index-bakimi-bloat-concurrently) |
-| 07 | Planner ve istatistikler: ANALYZE, extended statistics | Bekliyor | | |
+| 07 | Planner ve istatistikler: ANALYZE, extended statistics | ✅ Tamamlandı | 2026-12-18 | [Ders](lessons/07-planner-istatistikler-analyze/README.md) · [Örnek](examples/07-planner-istatistikler-analyze) |
 | 08 | Join algoritmaları ve work_mem | Bekliyor | | |
 | 09 | SQL performans anti-patternleri: keyset pagination, N+1 ... | Bekliyor | | |
 | 10 | pg_stat_statements ve auto_explain ile yavaş sorgu avı | Bekliyor | | |
