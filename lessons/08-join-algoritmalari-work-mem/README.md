@@ -24,7 +24,7 @@ psql -h localhost -U postgres -d dersler -f 01-setup.sql    # sonra sırayla 02 
 
 `ders08.customers`: 200.000 satır. `orders`: 2.000.000 satır, müşteri başına 10 sipariş, tabloya **dağınık**. `payments`: 1.900.000 satır (siparişlerin %95'i), `order_id`'de bilerek index yok.
 
-> Çıktılar **benim çalışma ortamımda** (bulut sandbox, 2 CPU, PostgreSQL 16.15, `shared_buffers=128MB`) gerçekten çalıştırılarak alındı; okunurluk için bazı satır ve kolonları kısalttım. Docker Hub'a erişim olmadığı için `postgres:17` imajını kullanamadım. Süreler tek ölçümdür, bir sonraki turda %10–30 oynayabilir (küçük farklara anlam yükleme); buffer sayıları ise neredeyse sabittir. Planlar sade kalsın diye paralellik kapalı (4.3 hariç).
+> Çıktılar **benim çalışma ortamımda** (bulut sandbox, 2 CPU, PostgreSQL 16.15, `shared_buffers=128MB`) gerçekten çalıştırılarak alındı; okunurluk için bazı satır ve kolonları kısalttım. Docker Hub'a erişim olmadığı için `postgres:17` imajını kullanamadım. Süreler tek ölçümdür, ikinci turumda çoğu %10–30, bazı kısa sorgular %60 oynadı (küçük farklara anlam yükleme); buffer sayıları ise neredeyse sabittir. Planlar sade kalsın diye paralellik kapalı (4.3 hariç).
 
 ### Üç algoritma tek tabloda
 
