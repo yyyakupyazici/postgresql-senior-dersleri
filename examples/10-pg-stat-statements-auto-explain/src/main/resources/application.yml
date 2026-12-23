@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5441/ders10_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      # pg_stat_activity ve sunucu log'unda (log_line_prefix'te %a) hangi servis olduğunu görmek için.
+      # pg_stat_statements application_name TUTMAZ; o yüzden auto_explain log'unda işe yarar.
+      data-source-properties:
+        ApplicationName: ders10-siparis-api

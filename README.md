@@ -33,7 +33,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | 07 | Planner ve istatistikler: ANALYZE, extended statistics | ✅ Tamamlandı | 2026-12-18 | [Ders](lessons/07-planner-istatistikler-analyze/README.md) · [Örnek](examples/07-planner-istatistikler-analyze) |
 | 08 | Join algoritmaları ve work_mem | ✅ Tamamlandı | 2026-12-21 | [Ders](lessons/08-join-algoritmalari-work-mem/README.md) · [Örnek](examples/08-join-algoritmalari-work-mem) |
 | 09 | SQL performans anti-patternleri: keyset pagination, N+1 ... | ✅ Tamamlandı | 2026-12-22 | [Ders](lessons/09-sql-performans-anti-patternleri/README.md) · [Örnek](examples/09-sql-performans-anti-patternleri) |
-| 10 | pg_stat_statements ve auto_explain ile yavaş sorgu avı | Bekliyor | | |
+| 10 | pg_stat_statements ve auto_explain ile yavaş sorgu avı | ✅ Tamamlandı | 2026-12-23 | [Ders](lessons/10-pg-stat-statements-auto-explain/README.md) · [Örnek](examples/10-pg-stat-statements-auto-explain) |
 | 11 | View ve materialized view performansı | Bekliyor | | |
 | 12 | CTE, subquery, LATERAL, window function performansı | Bekliyor | | |
 | 13 | Partitioning I: range/list/hash, partition pruning | Bekliyor | | |

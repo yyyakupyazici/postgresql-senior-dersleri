@@ -1,0 +1,20 @@
+# Bu örnek projeye özel PostgreSQL (kökteki ders veritabanıyla çakışmasın diye 5441 portunda).
+# pg_stat_statements preload edilmeli; auto_explain testte oturum içinde LOAD ediliyor.
+#   docker compose up -d --wait
+#   DERS_PG_URL=jdbc:postgresql://localhost:5441/ders10_app mvn -q verify
+services:
+  postgres:
+    image: postgres:17
+    container_name: pg-ders10-app
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres   # sadece lokal geliştirme içindir
+      POSTGRES_DB: ders10_app
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all"]
+    ports:
+      - "5441:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ders10_app"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
