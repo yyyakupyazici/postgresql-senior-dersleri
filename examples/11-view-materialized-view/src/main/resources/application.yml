@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5442/ders11_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      data-source-properties:
+        ApplicationName: ders11-dashboard-api
+
+ders11:
+  refresh:
+    # fixedDelay: bir önceki refresh bittikten 5 dk sonra. fixedRate kullanma: refresh uzarsa üst üste biner.
+    daily-sales-delay: PT5M
+    lock-timeout: 2s        # uzun bir okuma varsa kuyruğa girip herkesi bekletme, vazgeç
+    statement-timeout: 5m
