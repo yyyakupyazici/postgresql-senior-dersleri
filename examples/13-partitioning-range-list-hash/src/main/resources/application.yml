@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5444/ders13_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      data-source-properties:
+        ApplicationName: ders13-events-api
+
+ders13:
+  partitions:
+    # Uygulama açılışında ve her gece bu kadar ay ileriye partition açılır
+    months-ahead: 3
+    maintenance-cron: "0 15 3 * * *"

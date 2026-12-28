@@ -36,7 +36,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | 10 | pg_stat_statements ve auto_explain ile yavaş sorgu avı | ✅ Tamamlandı | 2026-12-23 | [Ders](lessons/10-pg-stat-statements-auto-explain/README.md) · [Örnek](examples/10-pg-stat-statements-auto-explain) |
 | 11 | View ve materialized view performansı | ✅ Tamamlandı | 2026-12-24 | [Ders](lessons/11-view-materialized-view/README.md) · [Örnek](examples/11-view-materialized-view) |
 | 12 | CTE, subquery, LATERAL, window function performansı | ✅ Tamamlandı | 2026-12-25 | [Ders](lessons/12-cte-subquery-lateral-window/README.md) · [Örnek](examples/12-cte-subquery-lateral-window) |
-| 13 | Partitioning I: range/list/hash, partition pruning | Bekliyor | | |
+| 13 | Partitioning I: range/list/hash, partition pruning | ✅ Tamamlandı | 2026-12-28 | [Ders](lessons/13-partitioning-range-list-hash/README.md) · [Örnek](examples/13-partitioning-range-list-hash) |
 | 14 | Partitioning II: operasyon, pg_partman, büyük tabloyu taşıma | Bekliyor | | |
 | 15 | Transaction izolasyon seviyeleri ve Spring @Transactional | Bekliyor | | |
 | 16 | Locking: deadlock, SKIP LOCKED, lock_timeout | Bekliyor | | |
