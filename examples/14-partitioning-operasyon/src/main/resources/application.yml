@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5445/ders14_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      # DETACH ... CONCURRENTLY ve CREATE INDEX CONCURRENTLY autocommit bağlantı ister (Hikari varsayılanı true)
+      auto-commit: true
+      data-source-properties:
+        ApplicationName: ders14-partition-ops
+
+ders14:
+  partitions:
+    parent: events
+    months-ahead: 3          # bugün + 3 ay hazır olsun
+    retention-months: 12     # bundan eski aylar DETACH CONCURRENTLY + DROP
+    lock-timeout: 2s         # parent'ta lock kuyruğuna girme
+    detach-timeout: 5m       # DETACH CONCURRENTLY'nin uzun sorguları bekleme sınırı
+    maintenance-cron: "0 20 * * * *"   # saatte bir (UTC)
