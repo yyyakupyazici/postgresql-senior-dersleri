@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5446/ders15_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      data-source-properties:
+        ApplicationName: ders15-izolasyon
+  # Varsayılan izolasyon: sunucunun default_transaction_isolation'ı (PG: read committed).
+  # Hikari'de transaction-isolation: TRANSACTION_SERIALIZABLE gibi global bir ayar YAPMA;
+  # izolasyonu sadece ihtiyacı olan use-case'te @Transactional(isolation=...) ile yükselt.
+ders15:
+  retry:
+    max-attempts: 5

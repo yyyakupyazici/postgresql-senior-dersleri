@@ -38,7 +38,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | 12 | CTE, subquery, LATERAL, window function performansı | ✅ Tamamlandı | 2026-12-25 | [Ders](lessons/12-cte-subquery-lateral-window/README.md) · [Örnek](examples/12-cte-subquery-lateral-window) |
 | 13 | Partitioning I: range/list/hash, partition pruning | ✅ Tamamlandı | 2026-12-28 | [Ders](lessons/13-partitioning-range-list-hash/README.md) · [Örnek](examples/13-partitioning-range-list-hash) |
 | 14 | Partitioning II: operasyon, pg_partman, büyük tabloyu taşıma | ✅ Tamamlandı | 2026-12-29 | [Ders](lessons/14-partitioning-operasyon/README.md) · [Örnek](examples/14-partitioning-operasyon) |
-| 15 | Transaction izolasyon seviyeleri ve Spring @Transactional | Bekliyor | | |
+| 15 | Transaction izolasyon seviyeleri ve Spring @Transactional | ✅ Tamamlandı | 2026-12-30 | [Ders](lessons/15-transaction-izolasyon/README.md) · [Örnek](examples/15-transaction-izolasyon) |
 | 16 | Locking: deadlock, SKIP LOCKED, lock_timeout | Bekliyor | | |
 | 17 | VACUUM, autovacuum tuning, XID wraparound | Bekliyor | | |
 | 18 | Connection yönetimi: HikariCP, PgBouncer | Bekliyor | | |
