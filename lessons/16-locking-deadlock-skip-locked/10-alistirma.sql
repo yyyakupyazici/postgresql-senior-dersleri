@@ -1,0 +1,16 @@
+-- Ders 16 / Alıştırma: lease'li iş kuyruğu
+-- 07'deki claim, işi bitirene kadar satır kilidini (ve transaction'ı) açık tutuyor.
+-- İş 2 dakika süren bir PDF üretimi olsaydı bu, 2 dakikalık açık transaction demek:
+-- VACUUM durur, bağlantı havuzu dolar. Görev:
+--
+-- 1) ders16.jobs'a attempts int DEFAULT 0, run_after timestamptz DEFAULT now(),
+--    lease_until timestamptz kolonlarını ekle (lock_timeout ile!).
+-- 2) claim(worker, n): kısa transaction'da SKIP LOCKED ile n iş al,
+--    status='running', lease_until = now() + 5 dk, attempts + 1 yap, COMMIT et.
+--    Sadece run_after <= now() olan pending işler alınsın.
+-- 3) complete(id, worker): sadece işi hâlâ o worker tutuyorsa 'done' yap (zombi worker koruması).
+-- 4) reaper: lease_until geçmiş 'running' işleri geri 'pending' yap; attempts >= 3 ise 'dead'.
+--    run_after için üstel backoff kullan (30 sn * 2^attempts).
+-- 5) Claim ve reaper sorgularına uygun partial index(ler) tasarla, EXPLAIN (ANALYZE, BUFFERS)
+--    ile 200.000 satırda index kullanıldığını ve okunan buffer sayısını göster.
+-- Çözüm: 11-alistirma-cozum.sql

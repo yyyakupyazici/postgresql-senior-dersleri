@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5447/ders16_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      data-source-properties:
+        ApplicationName: ders16-locking
+        # Bağlantı seviyesinde emniyet kemeri: hiçbir sorgu bir kilidi 5 sn'den fazla beklemesin,
+        # hiçbir transaction 60 sn'den fazla "idle in transaction" kalmasın.
+        # (PgBouncer transaction mode'da startup parametresi geçmeyebilir: o zaman rol/DB seviyesinde ALTER ROLE ... SET)
+        options: "-c lock_timeout=5s -c idle_in_transaction_session_timeout=60s"
+  flyway:
+    # Flyway migration sırasında kendi advisory lock'unu alır; DDL'in kilit beklemesini biz sınırlıyoruz:
+    init-sqls: SET lock_timeout = '3s'
+ders16:
+  worker:
+    batch-size: 10
+    lease: 5m
