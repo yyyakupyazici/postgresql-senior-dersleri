@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: ${DERS_PG_URL:jdbc:postgresql://localhost:5448/ders17_app}
+    username: ${DERS_PG_USER:postgres}
+    password: ${DERS_PG_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      # Hikari'nin kendisi de uzun yaşayan bağlantıları yeniler; ama asıl mesele bağlantı değil, AÇIK TRANSACTION.
+      max-lifetime: 30m
+      data-source-properties:
+        ApplicationName: ders17-vacuum
+        # VACUUM'un en büyük düşmanı unutulmuş transaction: 60 sn idle-in-transaction kalan oturumu sunucu öldürür.
+        # Uzun sorgular da horizon'ı tutar: statement_timeout ile üst sınır koy (raporlar için ayrı rol/datasource).
+        options: "-c idle_in_transaction_session_timeout=60s -c statement_timeout=30s"
+  flyway:
+    init-sqls: SET lock_timeout = '3s'
+  # Open-in-view: HTTP isteği boyunca EntityManager (ve çoğu zaman transaction/bağlantı) açık kalır.
+  # Bu projede JPA yok ama JPA projelerinde her zaman kapat:
+  jpa:
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+ders17:
+  purge:
+    batch-size: 5000
+    pause: 50ms          # parçalar arası nefes: autovacuum, replika ve CDC yetişsin
+    retention: 30d
+  vacuum-health:
+    xid-age-warn: 500000000       # 500M: autovacuum_freeze_max_age'in 2,5 katı. Burada artık "bir şeyler ters" demektir
+    horizon-age-warn: 10000000    # 10M XID boyunca temizlenemeyen dead tuple birikiyor demektir
+    horizon-duration-warn: 15m

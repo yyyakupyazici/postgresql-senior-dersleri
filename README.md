@@ -40,7 +40,7 @@ psql -h localhost -U postgres -d dersler -f lessons/01-postgresql-ic-yapisi-mvcc
 | 14 | Partitioning II: operasyon, pg_partman, büyük tabloyu taşıma | ✅ Tamamlandı | 2026-12-29 | [Ders](lessons/14-partitioning-operasyon/README.md) · [Örnek](examples/14-partitioning-operasyon) |
 | 15 | Transaction izolasyon seviyeleri ve Spring @Transactional | ✅ Tamamlandı | 2026-12-30 | [Ders](lessons/15-transaction-izolasyon/README.md) · [Örnek](examples/15-transaction-izolasyon) |
 | 16 | Locking: deadlock, SKIP LOCKED, lock_timeout | ✅ Tamamlandı | 2026-12-31 | [Ders](lessons/16-locking-deadlock-skip-locked/README.md) · [Örnek](examples/16-locking-deadlock-skip-locked) |
-| 17 | VACUUM, autovacuum tuning, XID wraparound | Bekliyor | | |
+| 17 | VACUUM, autovacuum tuning, XID wraparound | ✅ Tamamlandı | 2027-01-01 | [Ders](lessons/17-vacuum-autovacuum-wraparound/README.md) · [Örnek](examples/17-vacuum-autovacuum-wraparound) |
 | 18 | Connection yönetimi: HikariCP, PgBouncer | Bekliyor | | |
 | 19 | Spring Data JPA / Hibernate performansı | Bekliyor | | |
 | 20 | Zero-downtime şema migration (Flyway) | Bekliyor | | |
